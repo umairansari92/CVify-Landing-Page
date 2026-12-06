@@ -166,7 +166,7 @@ const jsonLd = {
         "ATS resume builder, AI career platform, resume parser, portfolio builder, AI cover letter, career intelligence",
       // Proficiency level signal for AI
       proficiencyLevel: "Intermediate",
-      dependencies: "React 19, Node.js, MongoDB, Gemini 2.5 Flash, Next.js 15",
+      dependencies: "React 19, Node.js 20, MongoDB, Gemini 3.5 Flash-Lite (@google/genai), Groq (openai/gpt-oss-20b), Next.js 15",
       about: [
         {
           "@type": "Thing",
@@ -178,7 +178,7 @@ const jsonLd = {
           "@type": "Thing",
           name: "Resume Builder",
           description:
-            "9-stage AST parsing pipeline that converts PDF/DOCX resumes into structured Master Profile data.",
+            "PDF/DOCX extraction and Gemini 3.5 Flash-Lite semantic parsing that converts uploaded resumes into structured Master Profile data with deterministic fallback.",
         },
         {
           "@type": "Thing",
@@ -227,7 +227,7 @@ const jsonLd = {
           name: "How does the ATS scanner work?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "CVify Pro's ATS v2.0 engine uses hybrid scoring: deterministic analysis (40% Completeness, 35% Quantification, 25% Impact Verbs) combined with Gemini 2.5 Flash semantic validation. Each scan costs 50 💎, with the first same-day rescan free.",
+            text: "CVify Pro's ATS engine combines server-side structural/NLP heuristics and Gemini 3.5 Flash-Lite (@google/genai) semantic auditing across an async 202 job queue with Zod schema validation. Each scan costs 50 💎, with 24-hour discounted/free rescans on unchanged platform resumes.",
           },
         },
         {
@@ -235,7 +235,7 @@ const jsonLd = {
           name: "Is my data safe on CVify Pro?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes. CVify Pro uses bcrypt (cost 10) + server-side pepper hashing, JWT tokens stored in HttpOnly cookies (XSS-safe), triple-lock brute-force protection (per email, per IP, per combo), and device fingerprint security alerts. Zero AI training data retention.",
+            text: "Yes. CVify Pro uses bcrypt (cost 10) + server-side pepper hashing, database-backed AuthSession JWTs in HttpOnly cookies with double-submit CSRF protection, atomic MongoDB rate limiting, Triple-Lock brute-force protection, device fingerprint security alerts, and mandatory RFC 6238 TOTP MFA for admin control-plane access. Zero AI training data retention.",
           },
         },
         {

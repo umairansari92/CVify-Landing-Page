@@ -116,7 +116,7 @@ const Documentation = () => {
     {
       label: "Security & Privacy",
       items: [
-        { id: "security-v7", icon: <ShieldCheck size={16} />, label: "🛡️ Security v7.0 — Triple-Lock" },
+        { id: "security-v7", icon: <ShieldCheck size={16} />, label: "🛡️ Security v7.5 — Zero-Trust & MFA" },
         { id: "telemetry-privacy", icon: <Eye size={16} />, label: "👁️ Recruiter Telemetry & Privacy" },
         { id: "custom-domains", icon: <Globe size={16} />, label: "🌐 Custom Domain & DNS Setup" },
         { id: "helmet", icon: <Shield size={16} />, label: "Helmet Middleware" },
@@ -434,20 +434,20 @@ const Documentation = () => {
       <>
         <DocHeader title="Magic AI Import" badge="Intelligence Hub" />
         <p className="text-slate-600 dark:text-slate-300 text-[15px] leading-relaxed mb-6">
-          Don't start from scratch. Our <strong className="text-primary">Magic AI Import</strong> parses your existing PDF or DOCX resume and instantly builds a professional CVify Pro profile.
+          Don't start from scratch. Our <strong className="text-primary">Magic AI Import</strong> extracts PDF or DOCX resumes cleanly and hydrates a structured CVify Pro resume &amp; profile using <strong className="text-text-primary">Gemini 3.5 Flash-Lite (@google/genai)</strong> with automatic deterministic fallback.
         </p>
         <SectionTitle>Key Features</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          <InfoCard icon={<Brain size={18} />} color="blue" title="Semantic Parsing"
-            desc="AI understands that 'Software Engineer' is a Role and 'Python' is a Skill, mapping them to the correct sections with 98% accuracy." />
-          <InfoCard icon={<Zap size={18} />} color="emerald" title="Instant Hydration"
-            desc="Your entire professional timeline (Experience, Education, Projects) is populated in under 20 seconds." />
+          <InfoCard icon={<Brain size={18} />} color="blue" title="3-Tier Extraction + AI Hydration"
+            desc="Extracts PDF text via unpdf → pdf2json → stream fallback (and mammoth for DOCX), then maps Experience, Education, Projects, and Skills with Gemini 3.5 Flash-Lite and Zod validation." />
+          <InfoCard icon={<Zap size={18} />} color="emerald" title="Deterministic Offline Fallback"
+            desc="If AI parsing fails or is unavailable, ResumeParserService automatically switches to DeterministicResumeParser + SkillNormalizer without dropping uploaded file data." />
         </div>
         <SectionTitle>How to Use</SectionTitle>
         <Steps items={[
-          { step: "1", title: "Open Resume Builder", desc: "Click the 'Magic Import' button in the builder header." },
-          { step: "2", title: "Upload File", desc: "Select your PDF or DOCX resume (Max 5MB)." },
-          { step: "3", title: "AI Analysis", desc: "Wait while our AI maps your story. Cost: 30 💎." },
+          { step: "1", title: "Open Resume Builder", desc: "Click the 'Magic Import' button in the builder header or Job Matcher." },
+          { step: "2", title: "Upload File", desc: "Select your digital PDF or DOCX resume (Max 5MB)." },
+          { step: "3", title: "AI & Rule Mapping", desc: "Server extracts text, cleans watermarks, normalizes skills, and hydrates your builder state (AI mode: 30 💎)." },
         ]} />
       </>
     ),
@@ -747,13 +747,15 @@ const Documentation = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
           <div className="p-4 bg-slate-950 border border-slate-800 rounded-2xl">
             <span className="text-blue-400 font-bold text-xs uppercase tracking-wider block mb-2">OpenAPI Machine-Readable Schema</span>
-            <pre className="font-mono text-[10px] text-slate-600 dark:text-slate-300 overflow-x-auto">{`POST /api/v1/resumes/audit
-Headers: Authorization: Bearer <JWT>
+            <pre className="font-mono text-[10px] text-slate-600 dark:text-slate-300 overflow-x-auto">{`POST /api/resume-intelligence/job-match?async=true
+Cookies: authToken (HttpOnly) + csrf_token
+Headers: X-CSRF-Token: <csrf_token>
 Body:
-  resumeId: string  required (MongoDB ObjectId)
-  jdText:   string  optional (max: 4000 chars)
-  market:   enum    ['global', 'us_remote', 'eu', 'mena']
-Response: 200 { score, breakdown, confidence, gaps }`}</pre>
+  resumeId:        string  required (MongoDB ObjectId)
+  jobDescription:  string  required
+  marketMode:      string  optional
+  experienceLevel: string  optional
+Response: 202 { async: true, jobId, pollUrl: "/api/ats/jobs/:jobId" }`}</pre>
           </div>
           <div className="p-4 bg-slate-950 border border-slate-800 rounded-2xl">
             <span className="text-purple-400 font-bold text-xs uppercase tracking-wider block mb-2">Constraint-Heavy Prompt Template</span>
@@ -956,48 +958,48 @@ Rules:
       <>
         <DocHeader title="ATS v2.0 Micro-SaaS Engine" badge="Core Feature" />
         <p className="text-text-secondary text-[15px] leading-relaxed mb-6">
-          CVify Pro's ATS Intelligence System is an autonomous <strong className="text-text-primary">Micro-SaaS Sub-Application</strong> hosted at <code className="text-primary text-xs bg-primary/10 px-2 py-0.5 rounded-lg">/ats</code>. It audits your resume against real Workday, Taleo, and Greenhouse parsing algorithms.
+          CVify Pro's ATS Intelligence System is an autonomous <strong className="text-text-primary">Micro-SaaS Sub-Application</strong> hosted at <code className="text-primary text-xs bg-primary/10 px-2 py-0.5 rounded-lg">/ats</code>. It combines server-side structural/NLP checks with <strong className="text-primary">Gemini 3.5 Flash-Lite (@google/genai)</strong> auditing via an async <code className="text-primary text-xs bg-primary/10 px-2 py-0.5 rounded-lg">202 Accepted</code> job queue.
         </p>
 
         <SectionTitle>Sub-Application Navigation Matrix</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
           <InfoCard icon={<Globe size={16} />} color="emerald" title="/ats (Landing Page)" desc="Dual-mode scanner hero, 5-step journey, two-tier system breakdown, and interactive demo." />
-          <InfoCard icon={<Zap size={16} />} color="blue" title="/ats/scan (Workstation)" desc="Dual input (Upload PDF/DOCX or select Platform Resume), contextual parameters, and live telemetry." />
+          <InfoCard icon={<Zap size={16} />} color="blue" title="/ats/scan (Workstation)" desc="Dual input (Upload PDF/DOCX or select Platform Resume), contextual parameters, and async job polling." />
           <InfoCard icon={<BarChart3 size={16} />} color="purple" title="/ats/reports (Debrief HUD)" desc="Mission Debrief Report with score meters, status badges, keyword gaps, and AI coaching." />
           <InfoCard icon={<TrendingUp size={16} />} color="amber" title="/ats/history & /ats/guide" desc="Career Growth Timeline archive and interactive educational mini-course on ATS mechanics." />
         </div>
 
-        <SectionTitle>Contextual Parameters (4 × 4 JD Matrix)</SectionTitle>
+        <SectionTitle>Contextual Parameters & Async Execution</SectionTitle>
         <p className="text-text-secondary text-[13px] leading-relaxed mb-4">
-          The scanner adapts keyword weighting and prompt logic dynamically based on user selection:
+          Scans enqueue an <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">ATSJob</code> background task via Vercel <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">waitUntil()</code> and return <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">202 Accepted</code> immediately; the client polls <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">GET /api/ats/jobs/:jobId</code> every 2s. Diamonds are deducted atomically only after AI analysis succeeds (zero debit on failure).
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-xs">
           <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
             <span className="text-emerald-400 font-bold block">4 Target Market Modes</span>
-            <p className="text-slate-600 dark:text-slate-400">Standard Global Tech · US Remote ($80k+ High Quantification) · European Union (GDPR / Clean Format) · MENA & Gulf Enterprise.</p>
+            <p className="text-slate-600 dark:text-slate-400">Standard Global Tech · US Remote · European Union · MENA &amp; Gulf Enterprise.</p>
           </div>
           <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
             <span className="text-blue-400 font-bold block">4 Experience Levels</span>
-            <p className="text-slate-600 dark:text-slate-400">Entry-Level / Junior (0–2 Yrs) · Mid-Level Engineer (3–5 Yrs) · Senior / Staff (5+ Yrs) · Executive / Director.</p>
+            <p className="text-slate-600 dark:text-slate-400">Entry-Level (0–2 Yrs) · Mid-Level (3–5 Yrs) · Senior (5+ Yrs) · Executive / Director.</p>
           </div>
         </div>
 
-        <SectionTitle>Live Telemetry Pipeline</SectionTitle>
+        <SectionTitle>Execution Pipeline Telemetry</SectionTitle>
         <p className="text-text-secondary text-[13px] leading-relaxed mb-4">
-          During execution, the scanner broadcasts real-time phase updates to the user:
+          Server-side stages executed per ATS job:
         </p>
         <div className="p-4 bg-slate-950 border border-slate-800 rounded-2xl font-mono text-xs text-slate-600 dark:text-slate-300 space-y-2 mb-6">
-          <div className="text-emerald-400">1. Reading document DOM & font encodings...</div>
-          <div className="text-emerald-400">2. Extracting experience headings & dates...</div>
-          <div className="text-emerald-400">3. Evaluating structural layout safety...</div>
-          <div className="text-emerald-400">4. Calculating quantification density (% & metrics)...</div>
-          <div className="text-emerald-400">5. Measuring action verb initiation strength...</div>
-          <div className="text-emerald-400">6. Vector-matching skills against target Job Description...</div>
-          <div className="text-emerald-400">7. Synthesizing Gemini 2.5 Flash Recruiter Intelligence...</div>
+          <div className="text-emerald-400">1. Extracting text from PDF/DOCX buffer or saved Platform Resume...</div>
+          <div className="text-emerald-400">2. Scanning standard section headers, dates &amp; contact signals...</div>
+          <div className="text-emerald-400">3. Calculating bullet quantification rate (%, $, metrics)...</div>
+          <div className="text-emerald-400">4. Extracting JD nouns (Compromise.js) &amp; synonym matching...</div>
+          <div className="text-emerald-400">5. Enqueueing ATSJob + running Gemini 3.5 Flash-Lite (@google/genai, medium thinking)...</div>
+          <div className="text-emerald-400">6. Enforcing Zod schema validation &amp; hybrid score calibration...</div>
+          <div className="text-emerald-400">7. Performing idempotent diamond deduction &amp; persisting report...</div>
         </div>
 
         <p className="text-slate-600 dark:text-slate-400 text-[13px] italic">
-          Scan Cost: <strong className="text-amber-400">50 💎</strong>. Re-scans of the same document within 24 hours cost 50% less (<strong className="text-amber-400">25 💎</strong>).
+          Scan Cost: <strong className="text-amber-400">50 💎</strong>. Platform Resume scans for the same version &amp; JD within 24 hours receive the 1st re-scan <strong className="text-emerald-400">FREE</strong> and subsequent re-scans at <strong className="text-amber-400">25 💎</strong> (direct PDF/DOCX uploads remain 50 💎 per scan).
         </p>
       </>
     ),
@@ -1192,32 +1194,34 @@ Rules:
       <>
         <DocHeader title="The 3-Layer ATS Intelligence Engine" badge="Technical" />
         <p className="text-text-secondary text-[15px] leading-relaxed mb-6">
-          Built on a "Layered Defense" strategy — 3 independent analysis layers that cross-validate each other for 99.99% accuracy.
+          Built on a layered evaluation strategy combining deterministic server checks, NLP keyword matching, and structured <strong className="text-emerald-400">Gemini 3.5 Flash-Lite (@google/genai)</strong> auditing validated with Zod schemas.
         </p>
         <div className="space-y-4">
           <div className="p-5 bg-blue-500/5 border border-blue-500/10 rounded-2xl">
-            <h4 className="font-black text-blue-400 text-sm mb-2">Layer 1: Structural Parsing (Regex/NLP)</h4>
-            <p className="text-text-secondary text-[13px] leading-relaxed">Server-side regex scans for section headers, date formats, contact info. Penalizes non-standard patterns that break ATS parsers.</p>
+            <h4 className="font-black text-blue-400 text-sm mb-2">Layer 1: Structural Parsing (Regex)</h4>
+            <p className="text-text-secondary text-[13px] leading-relaxed">Server-side regex scans for expected section headers, standard Month YYYY dates, and email/phone contact patterns.</p>
           </div>
           <div className="p-5 bg-purple-500/5 border border-purple-500/10 rounded-2xl">
-            <h4 className="font-black text-purple-400 text-sm mb-2">Layer 2: NLP Keyword Engine (Compromise.js)</h4>
-            <p className="text-text-secondary text-[13px] leading-relaxed">Extracts nouns from JD, cross-references with synonyms database. Quantification Check scans every bullet for numbers, currency, and volume metrics.</p>
+            <h4 className="font-black text-purple-400 text-sm mb-2">Layer 2: NLP Keyword &amp; Quantification Engine (Compromise.js)</h4>
+            <p className="text-text-secondary text-[13px] leading-relaxed">Extracts nouns from the JD, checks synonym variations via <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">synonyms.json</code>, and calculates bullet quantification density.</p>
           </div>
           <div className="p-5 bg-emerald-500/5 border border-emerald-500/10 rounded-2xl">
-            <h4 className="font-black text-emerald-400 text-sm mb-2">Layer 3: Generative AI Deep Audit (Gemini 2.5 Flash)</h4>
-            <p className="text-text-secondary text-[13px] leading-relaxed">Final contextual analysis. Evaluates career-stage fit, impact quality, and provides coaching with anti-hallucination guardrails.</p>
+            <h4 className="font-black text-emerald-400 text-sm mb-2">Layer 3: Generative AI Deep Audit (Gemini 3.5 Flash-Lite)</h4>
+            <p className="text-text-secondary text-[13px] leading-relaxed">Executes via <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">@google/genai</code> (`thinkingLevel: medium`) to generate quote-grounded bullet critiques, career coaching hints, and Zod-enforced JSON scores.</p>
           </div>
         </div>
-        <SectionTitle>Hybrid Score Calibration</SectionTitle>
-        <div className="p-5 bg-primary/5 border border-primary/10 rounded-2xl">
+        <SectionTitle>Hybrid Score Calibration &amp; Platform Weighting</SectionTitle>
+        <div className="p-5 bg-primary/5 border border-primary/10 rounded-2xl space-y-2">
           <p className="text-text-secondary text-[13px] leading-relaxed">
-            <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">Final Score = AI Score × 0.6 + Server NLP Score × 0.4</code>
-            <br className="mb-2" />This prevents AI from randomly inflating or deflating scores. Same resume = same score every time.
+            <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">Sub-Score Calibration = AI Sub-Score × 0.6 + Server NLP Sub-Score × 0.4</code> (applied to Formatting, Keywords, and Quantification).
+          </p>
+          <p className="text-text-secondary text-[13px] leading-relaxed">
+            For saved Platform Resumes, final score applies: <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">0.20 Formatting + 0.35 Keywords + 0.25 Quantification + 0.20 Impact − (10 × dealbreakers)</code>. This anchors scores to deterministic metrics alongside contextual AI review.
           </p>
         </div>
-        <SectionTitle>Dynamic Scoring Weights</SectionTitle>
+        <SectionTitle>AI Prompt Experience Weights</SectionTitle>
         <ComparisonTable items={[
-          { left: "Fresher", right: "Keywords 35% | Formatting 30% | Quantification 10% | Impact 10% | X-Factor 15%" },
+          { left: "Entry-Level", right: "Keywords 35% | Formatting 30% | Quantification 10% | Impact 10% | X-Factor 15%" },
           { left: "Junior", right: "Keywords 30% | Formatting 25% | Quantification 15% | Impact 15% | X-Factor 15%" },
           { left: "Mid-Level", right: "Keywords 25% | Formatting 20% | Quantification 25% | Impact 20% | X-Factor 10%" },
           { left: "Senior", right: "Keywords 20% | Formatting 15% | Quantification 30% | Impact 30% | X-Factor 5%" },
@@ -1859,15 +1863,15 @@ const manifests = import.meta.glob('./*/manifest.js', { eager: true });
       <>
         <DocHeader title="System Architecture" badge="Technical" />
         <ComparisonTable items={[
-          { left: "Runtime", right: "Node.js (Event-Driven, Non-Blocking I/O)" },
-          { left: "Framework", right: "Express.js (REST API)" },
-          { left: "Database", right: "MongoDB Atlas (NoSQL — one-query fetches)" },
-          { left: "Frontend", right: "React 18 + Vite (HMR) + Redux Toolkit" },
-          { left: "Intelligence", right: "Google Gemini 2.5 Flash (Generative AI SDK)" },
+          { left: "Runtime", right: "Node.js 20+ (Event-Driven, Non-Blocking I/O)" },
+          { left: "Framework", right: "Express.js (REST API & Async Job Orchestration)" },
+          { left: "Database", right: "MongoDB Atlas (NoSQL + AuthSession & RateLimitBucket)" },
+          { left: "Frontend", right: "React 19 + Vite (HMR) + Redux Toolkit" },
+          { left: "Intelligence", right: "Google Gemini 3.5 Flash-Lite (@google/genai) + Groq (openai/gpt-oss-20b)" },
           { left: "Styling", right: "Tailwind CSS 4.0 + Vanilla CSS (Glassmorphism)" },
-          { left: "PDF Engine", right: "@react-pdf/renderer + html2canvas-pro" },
-          { left: "Landing Page", right: "Next.js (SSR for SEO)" },
-          { left: "Deployment", right: "Vercel (Frontend) + Cloud VPS (Backend)" },
+          { left: "PDF Engine", right: "@react-pdf/renderer + html2canvas-pro + unpdf" },
+          { left: "Marketing & Docs", right: "Next.js 15 App Router (Canonical SEO & Documentation Hub)" },
+          { left: "Deployment", right: "Vercel Serverless + Edge Delivery" },
         ]} />
         <SectionTitle>Why This Stack?</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1883,63 +1887,38 @@ const manifests = import.meta.glob('./*/manifest.js', { eager: true });
       <>
         <DocHeader title="Project Structure" badge="Architecture" />
         <p className="text-text-secondary text-[15px] leading-relaxed mb-6">
-          CVify Pro is organized as a <strong className="text-text-primary">monorepo</strong> with a clear separation between the React SPA (Client), the Express API (Server), and deployment configuration.
+          CVify Pro is organized as a <strong className="text-text-primary">monorepo</strong> separating the Next.js canonical site &amp; documentation hub (<code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">landing-page</code>), the React SPA workspace (<code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">Client</code>), and the Express API (<code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">Server</code>).
         </p>
 
         {/* Folder Tree */}
         <div className="p-5 bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 shadow-sm dark:shadow-none rounded-2xl mb-8 overflow-x-auto">
           <pre className="text-[12px] text-text-secondary font-mono leading-relaxed whitespace-pre">{`CVify/
-├─ Client/                       # React SPA (Vite)
-│   ├─ scripts/                  # CLI tools
-│   │   ├─ createTheme.cjs       # Theme SDK scaffolder (npm run create-theme)
-│   │   └─ validateThemes.cjs    # Structural validator (npm run validate-themes)
+├─ landing-page/                 # Next.js 15 App Router (cvifypro.vercel.app)
+│   ├─ src/app/documentation/    # Single-source canonical Documentation hub (SSR + SEO)
+│   ├─ src/components/landing/   # Interactive product showcases, Nav & Footer
+│   └─ public/llms.txt           # Machine-readable AI documentation index
+├─ Client/                       # React 19 SPA (app-cvifypro.vercel.app)
+│   ├─ scripts/                  # CLI tools (createTheme.cjs, validateThemes.cjs)
 │   ├─ src/
-│   │   ├─ pages/                # SPA routes (Documentation, PublicProfile, …)
-│   │   ├─ components/           # Reusable UI (InlineEdit, ThemeEditor, …)
-│   │   ├─ themes/               # 8 premium theme folders (JSX components)
-│   │   ├─ profile/              # ✨ Theme Engine v4.0 (pluggable architecture)
-│   │   │   ├─ engine/           # 5-layer pipeline: Loader → Engine → Resolver
-│   │   │   │   ├─ ProfileLoader.jsx    # Layer 2: Data, Redux, GitHub
-│   │   │   │   ├─ ProfileEngine.jsx    # Layer 3: Overlays, ThemeContext
-│   │   │   │   ├─ ThemeResolver.jsx    # Layer 4: Lazy-load, Error boundary
-│   │   │   │   ├─ ThemeContext.jsx     # Design tokens shared context
-│   │   │   │   └─ ErrorBoundary.jsx    # Theme crash isolation
-│   │   │   ├─ themes/           # Registry + manifest per theme
-│   │   │   │   ├─ registry.js         # Auto-discovery (import.meta.glob)
-│   │   │   │   ├─ noir/               # manifest.js + theme.config.js + index.jsx
-│   │   │   │   ├─ auradark/
-│   │   │   │   ├─ cyberneon/
-│   │   │   │   ├─ monograph/
-│   │   │   │   ├─ orientalluxe/
-│   │   │   │   ├─ terminaldark/
-│   │   │   │   ├─ standard/
-│   │   │   │   └─ aurora/             # Scaffolded via create-theme SDK
-│   │   │   ├─ viewmodel/        # Data normalization (ViewModel layer)
-│   │   │   │   ├─ index.js            # Root aggregator
-│   │   │   │   ├─ hero.js / about.js / experience.js …
-│   │   │   └─ shared/           # Primitives & Composites
-│   │   │       ├─ primitives/         # Button, Card, Badge, Section, Image
-│   │   │       └─ composites/         # Timeline, SkillGrid, ProjectGallery…
-│   │   ├─ utils/                # API wrapper, formatters
-│   │   └─ three/                # Three.js visualisations
-│   ├─ public/                   # Static assets
-│   └─ vite.config.ts
-├─ Server/                       # Express API
-│   ├─ controllers/              # Business logic (auth, resume, ATS, …)
-│   ├─ models/                   # Mongoose schemas
-│   ├─ routes/                   # Express routers
-│   ├─ middlewares/              # Helmet, rate-limit, error handling
-│   ├─ services/                 # Email, PDF, background jobs
-│   ├─ utils/                    # blockedDomains.js (disposable email blocking)
-│   └─ server.js                 # Entry point, BFF integration
-├─ .env                          # Environment variables
-├─ package.json                  # Monorepo dependencies
-└─ vercel.json                   # Vercel deployment config`}</pre>
+│   │   ├─ constants/urls.js     # Canonical cross-origin Documentation & Marketing URLs
+│   │   ├─ routes/AppRoutes.jsx  # SPA routes (/documentation -> ExternalRedirect to Next.js)
+│   │   ├─ pages/                # Dashboard, Resume Studio, ATS, Admin Control Plane
+│   │   ├─ components/           # AdminMfaGate, ThemePanel, InlineEdit, Navigation
+│   │   ├─ profile/              # Theme Engine v4.0 (Loader → Engine → Resolver → Theme)
+│   │   └─ api/                  # Axios client (withCredentials + X-CSRF-Token)
+├─ Server/                       # Express API & Security Control Plane
+│   ├─ controllers/              # auth, mfa, ats, resume, resumeIntelligence, admin
+│   ├─ models/                   # User, AuthSession, RateLimitBucket, SecurityEvent, ATSJob
+│   ├─ routes/                   # REST + /api/v1/bff + fail-closed /api/cron + /api/index-now
+│   ├─ middlewares/              # helmet, csrfProtection, mfa.middleware, mongoRateLimiter
+│   ├─ services/                 # ai (@google/genai + Groq), atsJob, securityMonitor
+│   └─ server.js                 # Entry point, CORS, CSRF & BFF mounts`}</pre>
         </div>
 
         <SectionTitle>Key Directories Explained</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
-          <InfoCard icon={<Layout size={16} />} color="blue" title="Client/src/pages/" desc="Every SPA route lives here — Dashboard, Builder, PublicProfile, Documentation. Each page owns its own layout and data fetching." />
+          <InfoCard icon={<Globe size={16} />} color="emerald" title="landing-page/src/app/documentation/" desc="Single canonical documentation source for all CVify Pro products — SSR rendered with structured SEO metadata and shared across every React app link." />
+          <InfoCard icon={<Layout size={16} />} color="blue" title="Client/src/constants/ & routes/" desc="Client/src/constants/urls.js centralizes DOCUMENTATION_URL; AppRoutes redirects /documentation and /documentation/* directly to cvifypro.vercel.app/documentation." />
           <InfoCard icon={<Cpu size={16} />} color="purple" title="Client/src/themes/" desc="8 modular theme folders (JSX components). Each is lazy-loaded by ThemeResolver via import.meta.glob auto-discovery. Adding a theme = one folder." />
           <InfoCard icon={<Palette size={16} />} color="blue" title="Client/src/profile/engine/" desc="The 5-layer Theme Engine pipeline: ProfileLoader (data) → ProfileEngine (overlays) → ThemeResolver (lazy-load) → Theme Plugin. Engine never imports themes directly." />
           <InfoCard icon={<Layers size={16} />} color="emerald" title="Client/src/profile/themes/" desc="Registry & per-theme manifests. registry.js uses import.meta.glob to auto-discover all manifests. Each theme has manifest.js, theme.config.js, and index.jsx (re-export adapter)." />
@@ -2055,17 +2034,18 @@ const manifests = import.meta.glob('./*/manifest.js', { eager: true });
             </thead>
             <tbody className="text-[12px]">
               {[
-                ["Runtime", "Node.js 20 LTS", "Modern async I/O — handles 4× concurrent requests vs sync Python"],
-                ["Framework", "Express 4.x", "Minimalist, middleware-centric, battle-tested"],
-                ["Database", "MongoDB Atlas (Mongoose)", "Flexible schema for nested resume data, one-query fetches"],
-                ["Auth", "JWT (jsonwebtoken) + bcrypt", "Stateless tokens, secure password storage"],
-                ["AI", "Google Gemini 2.5 Flash", "Context-aware audit, cover letters, intent mode"],
-                ["Email", "Nodemailer", "SMTP abstraction, OTP & welcome emails"],
-                ["PDF (server)", "pdf-kit", "Stream-based PDF generation"],
-                ["Cron", "node-cron", "Scheduled analytics aggregation & cleanup jobs"],
-                ["Rate Limit", "express-rate-limit", "10 req/min auth, 30 req/min AI endpoints"],
-                ["CORS", "cors", "Cross-origin from Vite dev server & Vercel prod"],
-                ["Security", "helmet", "CSP, HSTS, X-Content-Type, X-Frame-Options headers"],
+                ["Runtime", "Node.js 20 LTS", "Modern async I/O — handles concurrent AI & DB workloads cleanly"],
+                ["Framework", "Express 4.x", "Minimalist, middleware-centric REST API & BFF orchestrator"],
+                ["Database", "MongoDB Atlas (Mongoose)", "Flexible schemas plus AuthSession, RateLimitBucket & SecurityEvent stores"],
+                ["Session & Auth", "DB AuthSession + HttpOnly Cookie + bcrypt/Pepper", "Strict HS256 (iss/aud/jti) verified against active MongoDB sessions; immediate revocation"],
+                ["Admin MFA", "RFC 6238 TOTP + AES-256-GCM", "Dedicated MFA_ENCRYPTION_KEY, atomic lastTotpStep replay protection & step-up guards"],
+                ["CSRF & Origin", "Double-Submit CSRF (X-CSRF-Token)", "Cookie/header token parity + strict origin allowlist enforced before /api/* mutations"],
+                ["AI Primary & Fallback", "Google Gemini 3.5 Flash-Lite (@google/genai) + Groq (openai/gpt-oss-20b)", "Task-tiered thinkingLevel reasoning + CircuitBreaker fallback streaming"],
+                ["Async AI Queue", "ATSJob + Vercel waitUntil", "Non-blocking 202 Accepted ATS scans with atomic single-debit diamond accounting"],
+                ["Email", "Nodemailer", "SMTP abstraction, OTP, device alerts & security notifications"],
+                ["Rate Limit", "Atomic MongoDB RateLimitBucket + express-rate-limit", "Serverless-safe logical window expiry (resetAt > now) for auth & admin routes"],
+                ["CORS", "cors", "Strict origin allowlist with credentials & X-CSRF-Token support"],
+                ["Security", "helmet + Cron/IndexNow Guards", "CSP, HSTS, X-Content-Type, DENY frames + fail-closed CRON_SECRET timingSafeEqual"],
                 ["Anti-Abuse", "blockedDomains.js", "200+ disposable email domains blocked on signup"],
                 ["Brute Force", "LoginAttempt (MongoDB model)", "Persistent Triple-Lock progressive backoff — survives serverless cold starts"],
                 ["CAPTCHA", "Custom HMAC-SHA256 math challenge", "Server-signed math puzzles, IP-bound, 60s expiry — zero third-party dependency"],
@@ -2073,10 +2053,9 @@ const manifests = import.meta.glob('./*/manifest.js', { eager: true });
                 ["Fingerprinting", "deviceFingerprint.middleware.js", "SHA-256 device ID from UA+IP+Headers — new device triggers alert email"],
                 ["Travel Guard", "impossibleTravel.middleware.js", "Flags logins 1000+ km apart in under 3 hours as impossible travel"],
                 ["IP Reputation", "ipReputation.middleware.js", "Checks IP against known bad actor ranges before processing"],
-                ["Key Derivation", "crypto.createHmac (Node built-in)", "HMAC-SHA256 derives purpose-scoped secrets from JWT_SECRET — no hardcoded strings"],
-                ["Logging", "morgan + winston", "HTTP access logs + structured app-level logs"],
-                ["Env", "dotenv", "Safe .env loading, never committed to git"],
-                ["Error", "errorHandler.js", "Centralised error responses, status codes"],
+                ["Key Derivation", "crypto.createHmac (Node built-in)", "HMAC-SHA256 derives purpose-scoped secrets from JWT_SECRET (MFA uses dedicated MFA_ENCRYPTION_KEY)"],
+                ["Security Telemetry", "SecurityEvent + ActivityLog HMAC Chain", "Deduplicated security event capture, secret redaction & tamper-evident admin audit logs"],
+                ["Error", "errorHandler.js", "Centralised error responses with secret sanitization"],
               ].map(([layer, tech, why], i) => (
                 <tr key={i} className="border-t border-slate-200 dark:border-white/5 hover:bg-white/[0.02] transition-colors">
                   <td className="py-3 px-4 text-text-muted font-bold">{layer}</td>
@@ -2187,9 +2166,9 @@ export const isDisposableEmail = (email) => {
         <DocHeader title="Security, Compliance & Privacy" badge="Technical" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <InfoCard icon={<Shield size={16} />} color="emerald" title="bcrypt + Pepper Hashing" desc="Passwords are hashed with bcrypt (cost 10) combined with a server-side PEPPER_KEY. Even if the database is breached, hashes cannot be cracked without the secret pepper." />
-          <InfoCard icon={<ShieldCheck size={16} />} color="blue" title="JWT + HttpOnly Cookies" desc="Signed, verified tokens issued as HttpOnly, Secure, SameSite=Lax cookies. Prevents XSS-based session theft. Fallback to Bearer header for backward compatibility." />
-          <InfoCard icon={<Brain size={16} />} color="purple" title="Data Encryption" desc="Encrypted at rest in MongoDB Atlas. AI processing via Gemini over encrypted HTTPS. Zero retention for training." />
-          <InfoCard icon={<FileText size={16} />} color="amber" title="File Security" desc="Resume uploads processed in memory (multer) — never stored on disk. Instant processing, immediate disposal." />
+          <InfoCard icon={<ShieldCheck size={16} />} color="blue" title="Cookie-Only AuthSession & CSRF" desc="HS256 JWTs (strict issuer/audience/jti) are stored in HttpOnly, Secure, SameSite=Lax cookies and verified against active MongoDB AuthSession records — never exposed to client JSON or localStorage. Protected mutations also require X-CSRF-Token parity." />
+          <InfoCard icon={<ShieldCheck size={16} />} color="purple" title="Mandatory Admin TOTP MFA & Step-Up" desc="Admin and SuperAdmin control planes enforce RFC 6238 TOTP MFA (AES-256-GCM encrypted with MFA_ENCRYPTION_KEY), single-use recovery codes, and step-up verification for sensitive operations." />
+          <InfoCard icon={<FileText size={16} />} color="amber" title="File & Zero-Retention Security" desc="Resume uploads process in memory (multer) and encrypted HTTPS payloads to Gemini 3.5 Flash-Lite / Groq APIs — never written to persistent local disk." />
         </div>
       </>
     ),
@@ -2249,34 +2228,34 @@ export const isDisposableEmail = (email) => {
   └─ Both fail → 401 Unauthorized`}</pre>
         </div>
 
-        <SectionTitle>5. HttpOnly Cookie Auth</SectionTitle>
+        <SectionTitle>5. HttpOnly Cookie-Only Auth &amp; CSRF Protection</SectionTitle>
         <div className="p-5 bg-purple-500/5 border border-purple-500/10 rounded-2xl mb-6">
           <p className="text-text-secondary text-[13px] leading-relaxed mb-3">
-            JWT tokens are no longer stored in <code className="text-red-400 text-xs">localStorage</code>. On successful login or OTP verification, the server issues an <strong className="text-text-primary">HttpOnly cookie</strong>:
+            Raw JWT tokens are never returned in <code className="text-red-400 text-xs">/login</code> or <code className="text-red-400 text-xs">/verify-otp</code> JSON payloads and are never stored in <code className="text-red-400 text-xs">localStorage</code> or Redux. Responses pass through <code className="text-primary text-xs">toSafeUserDTO</code> while authentication relies solely on an <strong className="text-text-primary">HttpOnly session cookie + DB-backed AuthSession</strong> paired with double-submit CSRF verification:
           </p>
           <ComparisonTable items={[
-            { left: "Cookie Name", right: "authToken" },
-            { left: "httpOnly", right: "true — JavaScript cannot read this cookie" },
-            { left: "secure", right: "true in production (HTTPS only)" },
-            { left: "sameSite", right: "none — required for cross-origin subdomains (frontend & backend on different Vercel URLs). Must be used with Secure: true" },
-            { left: "maxAge", right: "24 hours" },
-            { left: "Fallback", right: "Bearer Authorization header still works (backward compat)" },
+            { left: "Cookie Name", right: "authToken (HttpOnly) + csrf_token (double-submit parity)" },
+            { left: "httpOnly", right: "true for authToken — JavaScript cannot read or exfiltrate session tokens" },
+            { left: "secure", right: "true automatically when NODE_ENV=production, VERCEL=1, or HTTPS forwarded" },
+            { left: "sameSite", right: "lax — mitigates CSRF while preserving authenticated navigation" },
+            { left: "Role-Based TTL", right: "2 hours for admin / superadmin · 12 hours for standard users" },
+            { left: "CSRF Header", right: "X-CSRF-Token required on state-changing requests (enforced globally via csrfProtection)" },
           ]} />
         </div>
 
-        <SectionTitle>6. Secure Logout Endpoint</SectionTitle>
+        <SectionTitle>6. Revocable Server Logout &amp; Active Sessions</SectionTitle>
         <div className="p-5 bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 shadow-sm dark:shadow-none rounded-2xl mb-6">
           <p className="text-text-secondary text-[13px] leading-relaxed">
-            A new <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">POST /api/auth/logout</code> endpoint clears the <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">authToken</code> cookie server-side by setting it to an expired value. The Redux <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">logout()</code> action silently calls this endpoint as a fire-and-forget operation — no UI changes required.
+            <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">POST /api/auth/logout</code> marks the MongoDB <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">AuthSession</code> revoked immediately and clears <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">authToken</code>. Sessions are also automatically revoked across password changes, password resets, admin role edits, and account blocking/deletion, with active device visibility via <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">GET/DELETE /api/auth/sessions</code>.
           </p>
         </div>
 
-        <SectionTitle>7. Frontend Axios Alignment</SectionTitle>
+        <SectionTitle>7. Frontend Axios &amp; SSE Alignment</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <InfoCard icon={<Layers size={16} />} color="amber" title="withCredentials: true"
-            desc="The global Axios instance now sends withCredentials: true on every request, ensuring the HttpOnly authToken cookie is automatically forwarded to the backend." />
-          <InfoCard icon={<Shield size={16} />} color="emerald" title="localStorage Token Removed"
-            desc="Only the JWT token was removed from localStorage. User profile data (Full name, Email, Location) persists unchanged. Redux state structure { user, token, isAuthenticated } is intact." />
+          <InfoCard icon={<Layers size={16} />} color="amber" title="withCredentials + X-CSRF-Token"
+            desc="Axios (axios.js + csrfHelper.js) and streaming hooks automatically include withCredentials: true and attach X-CSRF-Token from GET /api/auth/csrf-token." />
+          <InfoCard icon={<Shield size={16} />} color="emerald" title="Zero Client Token Exposure"
+            desc="authSlice strips client-side token persistence completely. User profile display data comes from safe DTOs while session truth lives exclusively on the server." />
         </div>
 
         <SectionTitle>Security Checklist</SectionTitle>
@@ -2356,11 +2335,9 @@ export const isDisposableEmail = (email) => {
 
     "security-v7": (
       <>
-        <DocHeader title="🛡️ Security v7.0 — Triple-Lock Architecture & Threat Model" badge="Latest Security Update" />
+        <DocHeader title="🛡️ Security v7.5 — Zero-Trust Architecture &amp; Admin MFA" badge="Latest Security Update" />
         <p className="text-slate-600 dark:text-slate-300 text-[15px] leading-relaxed mb-6">
-          In July 2026, CVify Pro underwent the most comprehensive authentication security hardening in its history.
-          The primary motivation was a red-team analysis that exposed <strong className="text-red-400">4 realistic brute-force bypass scenarios</strong> in the previous single-layer rate limiter.
-          All changes are production-deployed, backward-compatible, and aligned with enterprise SOC standards.
+          Building on the July 2026 Triple-Lock login architecture, the December 2026 <strong className="text-emerald-400">Zero-Trust Admin Control Plane (P0–P3)</strong> upgrade enforces database-backed revocable <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">AuthSession</code> verification, <strong className="text-text-primary">double-submit CSRF</strong>, mandatory <strong className="text-text-primary">RFC 6238 TOTP MFA</strong> with <strong className="text-text-primary">step-up re-authentication</strong> for admins, atomic MongoDB distributed rate limiting (<code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">RateLimitBucket</code>), and fail-closed Cron / IndexNow route guards.
         </p>
 
         {/* ─── 1. THREAT MODEL ─── */}
@@ -2435,25 +2412,25 @@ export const isDisposableEmail = (email) => {
  3. Helmet Headers ───────────► [ Inject CSP, X-Frame-Options, Referrer-Policy ]
            │
            ▼
- 4. Rate Limiter ─────────────► [ IP+Email Bucket Check (express-rate-limit) ]
+ 4. CSRF & Origin Guard ──────► [ Double-Submit csrf_token ↔ X-CSRF-Token + Origin Check ]
            │
            ▼
- 5. IP Reputation Guard ──────► [ Block Malicious Proxy & Known VPN Ranges ]
+ 5. Atomic Rate Limiter ──────► [ MongoDB RateLimitBucket (resetAt > now) ]
            │
            ▼
- 6. Honeypot Validation ──────► [ Check Hidden Input _honey (Bot Trap) ]
+ 6. IP Reputation + Honeypot ─► [ Block Malicious Proxies + Hidden _honey Bot Trap ]
            │
            ▼
- 7. Triple-Lock Engine ───────► [ Parallel Lookup: Combo, Email, IP in MongoDB ]
+ 7. Triple-Lock & CAPTCHA ────► [ Parallel Combo/Email/IP Locks + HMAC Math Challenge ]
            │
            ▼
- 8. Custom CAPTCHA ───────────► [ Validate HMAC-SHA256 Signed Math Challenge ]
+ 8. HttpOnly Cookie Session ──► [ Strict HS256 JWT (iss/aud/jti) + DB AuthSession Check ]
            │
            ▼
- 9. JWT / Cookie Auth ────────► [ Verify HttpOnly Token & Session Integrity ]
+ 9. Admin MFA & Step-Up ──────► [ RFC 6238 TOTP + Step-Up Guard (High-Privilege Routes) ]
            │
            ▼
- 10. Controller Execution ───► [ Process Request & Log HMAC Integrity Chain ]
+ 10. Controller Execution ────► [ Zod Input Validation + SecurityEvent + HMAC Audit Log ]
            │
            ▼
  [ Secure Response Sent ]`}
@@ -2571,12 +2548,16 @@ export const isDisposableEmail = (email) => {
             <tbody className="text-[12px]">
               {[
                 ["Password Storage", "bcrypt (Cost 10) + Pepper", "PEPPER_KEY env var", "Lazy Migration"],
-                ["JWT Tokens", "HMAC-SHA256 (HS256)", "JWT_SECRET root", "90 Days (kid v1/v2)"],
+                ["JWT AuthSessions", "HS256 + DB SHA256(jti)", "JWT_SECRET + AuthSession", "2h Admin / 12h User"],
+                ["Admin TOTP MFA", "RFC 6238 TOTP + AES-256-GCM", "Dedicated MFA_ENCRYPTION_KEY", "Atomic lastTotpStep Replay Guard"],
+                ["MFA Recovery Codes", "Salted SHA-256 One-Time Hashes", "Server Auth Store", "Single-Use Revocation"],
+                ["CSRF Protection", "256-bit CSPRNG + Origin Parity", "csrf_token ↔ X-CSRF-Token", "Rotated on Session Issue"],
+                ["Distributed Rate Limit", "Atomic MongoDB Counter", "RateLimitBucket (resetAt > now)", "Window-Based"],
+                ["Cron & IndexNow Auth", "timingSafeEqual Fail-Closed Guard", "CRON_SECRET + Admin MFA", "Per-Request Verified"],
                 ["Math CAPTCHA", "HMAC-SHA256", "Derived Purpose Key", "60s Per-Challenge"],
                 ["Admin Audit Log", "HMAC-SHA256 Chain", "Derived Purpose Key", "Domain Separated"],
-                ["Device Fingerprint", "SHA-256", "UA+IP+Platform Hash", "Statistically Static"],
+                ["Device Fingerprint", "SHA-256", "UA+IP+Platform Hash", "Rolling History"],
                 ["Triple-Lock Brute Force", "SHA-256 Hashed Keys", "MongoDB Index Keys", "Ephemeral (24h TTL)"],
-                ["Refresh Tokens (v8.0)", "SHA-256(token) Hash", "CSPRNG 256-bit Token", "Rotated on Issue"],
               ].map(([purpose, algo, source, rot], i) => (
                 <tr key={i} className="border-t border-slate-200 dark:border-white/5 hover:bg-white/[0.02] transition-colors">
                   <td className="py-3 px-4 text-text-primary font-bold">{purpose}</td>
@@ -3042,15 +3023,15 @@ export const isDisposableEmail = (email) => {
         <div className="space-y-3">
           {[
             { q: "My ATS score is low. What should I do?", a: "Read \"Missing Keywords\" — each has exact placement strategy. Then check \"Weak Bullets\" for before/after improvements you can copy-paste." },
-            { q: "Is my data safe?", a: "Bank-grade security: bcrypt (cost 10) + server-side pepper hashing, JWT + HttpOnly cookies (XSS-safe), encrypted HTTPS, and triple-lock brute force protection. Zero AI training data retention." },
-            { q: "Can I use this for non-tech jobs?", a: "Yes! Works for teachers, bankers, receptionists, marketers — anyone. AI adapts to your field automatically." },
-            { q: "Why does the scan cost diamonds?", a: "Each scan uses Gemini 2.5 Flash with 3-layer analysis. Diamonds ensure fair usage and platform sustainability." },
+            { q: "Is my data safe?", a: "Zero-trust security: bcrypt (cost 10) + server pepper, strict HS256 JWTs stored strictly in HttpOnly cookies backed by revocable MongoDB AuthSessions, double-submit CSRF protection, atomic MongoDB distributed rate limits, Triple-Lock brute-force protection, and mandatory TOTP MFA + step-up checks for all admins." },
+            { q: "Can I use this for non-tech jobs?", a: "Yes! Works across industries — AI adapts feedback to your pasted job description and experience level automatically." },
+            { q: "Why does the scan cost diamonds?", a: "Each scan executes hybrid NLP checks alongside Gemini 3.5 Flash-Lite (@google/genai) over an async job queue, deducting diamonds atomically only upon completion." },
             { q: "Can recruiters see my portfolio?", a: "Yes — cvifypro.vercel.app/p/username is public. You control visibility through dashboard settings." },
             { q: "How is this different from Canva/Zety/Rezi?", a: "Only platform combining AI ATS Auditor + Context-Aware Scoring + Live Portfolio + Cover Letter AI + Recruiter HUD — all in one ecosystem." },
             { q: "What file formats are supported?", a: "PDF or DOCX (max 5MB). PDF recommended for layout consistency." },
             { q: "Do I need technical knowledge?", a: "Zero. Step-by-step career coach. Portfolio auto-generated from profile data." },
             { q: "Can I add skills I'm still learning but not yet expert in?", a: "Yes — that's exactly what the 'Currently Learning' section is for. Add skills like Docker or AWS to your Learning Roadmap. They appear with a distinct amber badge so recruiters understand your honest growth trajectory, not inflated claims." },
-            { q: "Will 'Currently Learning' skills hurt my ATS score?", a: "No — they help at a discounted weight. ATS Scanner matches learningRoadmap keywords at 50% weight (vs 100% for professional skills). You get partial credit for gaps-in-progress, never a penalty. A matched learning skill also earns a 'Gap Bridged' tag on recruiter scorecards." },
+            { q: "Will 'Currently Learning' skills hurt my ATS score?", a: "No — they stay cleanly separated from your proven categories so recruiters see honest learning intent, and ATS AI prompts enforce strict anti-hallucination rules never to misrepresent learning items as past production experience." },
             { q: "Can I add the same skill to both professional skills and Currently Learning?", a: "No — and the system enforces this strictly. If a skill exists in your professional lists (Frontend, Backend, etc.), it cannot also appear in Currently Learning. This rule is enforced in the React UI and also at the API (server) level, so it cannot be bypassed." },
           ].map((f, i) => (
             <div key={i} className="p-5 glass rounded-2xl border border-slate-200 dark:border-white/5 hover:border-primary/10 transition-all">
@@ -3069,7 +3050,12 @@ export const isDisposableEmail = (email) => {
         <SectionTitle>Recently Released (Live Now! 🚀)</SectionTitle>
         <div className="space-y-3 mb-8">
           {[
-            { title: "🧠 Currently Learning Skills (learningRoadmap)", desc: "New technicalSkills.learningRoadmap field added to the Resume schema. Users can tag skills they are actively studying — displayed with distinct amber 'Learning' styling in the Skills section. Full architecture: useResumeSkills() hook decouples UI from Redux paths, BFF validateTechnicalSkillsBFF() enforces mutual exclusion at API level, and ATS scoring applies a 50% weight to learning skills to prevent dishonest scorecards.", status: "NEW" },
+            { title: "🤖 @google/genai SDK (Gemini 3.5 Flash-Lite) & Groq Failover", desc: "Migrated AI orchestration to the official @google/genai SDK running gemini-3.5-flash-lite with task-tiered thinkingLevel controls, coupled with Groq (openai/gpt-oss-20b) streaming and circuit-breaker fallback.", status: "NEW" },
+            { title: "⚡ Async ATS Job Pipeline (202 Accepted + Polling)", desc: "ATS scans and Platform job matches support non-blocking background execution via MongoDB ATSJob and Vercel waitUntil(), returning HTTP 202 with 2s polling, secret-redacted failure logs, and atomic single-debit diamond accounting (zero deduction on failure).", status: "NEW" },
+            { title: "🛡️ Zero-Trust Admin Security (P0–P3 Hardening)", desc: "Enforced mandatory RFC 6238 TOTP MFA (AES-256-GCM with dedicated MFA_ENCRYPTION_KEY + atomic replay protection + single-use recovery codes + AdminMfaGate + step-up auth), HttpOnly cookie-only AuthSessions with jtiHash revocation, double-submit X-CSRF-Token protection, atomic MongoDB RateLimitBuckets, fail-closed CRON_SECRET, protected /api/index-now, and deduplicated SecurityEvent telemetry.", status: "NEW" },
+            { title: "🎨 Public Profile INP Optimization Pass", desc: "Isolated ThemePanel drawer state inside ThemeBuilderControls, deferred CSS custom property writes via requestAnimationFrame + startTransition, and converted GithubStats bars to GPU-composited scaleX transforms with React.memo boundaries.", status: "NEW" },
+            { title: "📚 Canonical Next.js Documentation Hub", desc: "Consolidated all platform documentation links onto the Next.js 15 App Router SSR page (cvifypro.vercel.app/documentation), adding hash-preserving redirects from the React workspace and removing duplicate React docs code.", status: "NEW" },
+            { title: "🧠 Currently Learning Skills (learningRoadmap)", desc: "New technicalSkills.learningRoadmap field added to the Resume schema. Users can tag skills they are actively studying — enforced by BFF validateTechnicalSkillsBFF() mutual exclusion at API level alongside anti-hallucination AI prompt rules.", status: "ACTIVE" },
             { title: "BFF Validation Gatekeeper v2 — technicalSkills Integrity", desc: "A production-grade validateTechnicalSkillsBFF() function now runs inside both createResume and updateResume server controllers. Enforces: (1) Mutual exclusion — same skill cannot be in professional lists AND learningRoadmap simultaneously, (2) Dual-format support for both nested object and Mongoose dot-notation PATCH bodies. Skill lists are intentionally unlimited — no size cap. Returns HTTP 400 with a precise conflict message.", status: "NEW" },
             { title: "Redux resumeSlice Architecture Refactor", desc: "Removed the ResumeFields constants dictionary (Single Responsibility principle — Redux slice should not own domain schema). The setResumeField reducer now uses a generic nested-path resolver supporting dot-notation like 'technicalSkills.learningRoadmap' — eliminating 29 hardcoded constants while maintaining full backward compatibility.", status: "NEW" },
             { title: "Universal Floating Navbar — All Themes", desc: "The premium pill-shaped floating navbar (previously only on Standard themes) is now the single universal navbar across ALL 13 themes. AuraDark and CyberNeon's old theme-specific navbars were removed and replaced. Navbar links dynamically map to the correct section IDs per theme.", status: "NEW" },
@@ -3303,10 +3289,20 @@ export const isDisposableEmail = (email) => {
       <>
         <DocHeader title="⚡ Frontend Performance Optimizations" badge="Performance" />
         <p className="text-text-secondary text-[15px] leading-relaxed mb-6">
-          In June 2026, CVify Pro's Public Profile page underwent a focused performance engineering pass targeting <strong className="text-text-primary">INP (Interaction to Next Paint)</strong>, <strong className="text-text-primary">LCP (Largest Contentful Paint)</strong>, and unnecessary React re-renders. All changes are applied in <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">PublicProfile.jsx</code>.
+          CVify Pro's Public Profile engine targets low <strong className="text-text-primary">INP (Interaction to Next Paint)</strong>, fast <strong className="text-text-primary">LCP (Largest Contentful Paint)</strong>, and minimal React re-renders across <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">ProfileEngine.jsx</code>, <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">ThemePanel.jsx</code>, and <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">GithubStats.jsx</code>.
         </p>
 
-        <SectionTitle>1. CSS Scroll Class Toggle (INP Fix)</SectionTitle>
+        <SectionTitle>1. Theme Drawer Isolation &amp; Deferred CSS Writes (INP Pass)</SectionTitle>
+        <div className="p-5 bg-emerald-500/5 border border-emerald-500/10 rounded-2xl mb-6 space-y-2">
+          <p className="text-text-secondary text-[13px] leading-relaxed">
+            Extracted the floating palette trigger and <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">ThemePanel</code> into a memoized <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">ThemeBuilderControls</code> boundary so drawer toggles never re-render <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">ProfileEngine</code>, <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">Helmet</code>, <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">ThemeResolver</code>, or <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">AiAgentWidget</code>.
+          </p>
+          <p className="text-text-secondary text-[13px] leading-relaxed">
+            CSS variable mutations and theme state updates are scheduled via <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">requestAnimationFrame</code> + <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">startTransition</code>, while <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">GithubStats</code> bars animate via GPU-composited <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-xs">scaleX</code> transforms instead of layout width transitions.
+          </p>
+        </div>
+
+        <SectionTitle>2. CSS Scroll Class Toggle</SectionTitle>
         <div className="p-5 bg-blue-500/5 border border-blue-500/10 rounded-2xl mb-6">
           <p className="text-text-secondary text-[13px] leading-relaxed mb-3">
             Replaced <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">useState(scrolled)</code> with a pure DOM <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">classList.toggle</code> on the <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">&lt;html&gt;</code> element.
@@ -3319,14 +3315,14 @@ document.documentElement.classList.toggle('pub-scrolled', window.scrollY > 20);`
           <p className="text-text-muted text-[12px] mt-3">Navbar scroll animations moved to pure CSS: <code className="text-xs">html.pub-scrolled .pub-nav</code> — no React state, no re-renders.</p>
         </div>
 
-        <SectionTitle>2. content-visibility: auto (Render Deferral)</SectionTitle>
+        <SectionTitle>3. content-visibility: auto (Render Deferral)</SectionTitle>
         <div className="p-5 bg-purple-500/5 border border-purple-500/10 rounded-2xl mb-6">
           <p className="text-text-secondary text-[13px] leading-relaxed">
             Applied <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">content-visibility: auto</code> with <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">contain-intrinsic-size</code> to all major profile sections via the <code className="text-primary bg-primary/10 px-2 py-0.5 rounded-lg text-xs">.cv-section</code> utility class. The browser skips painting offscreen sections until the user scrolls near them — significantly reducing initial render work.
           </p>
         </div>
 
-        <SectionTitle>3. Stable References (useCallback + useMemo)</SectionTitle>
+        <SectionTitle>4. Stable References (useCallback + useMemo)</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
           <InfoCard icon={<Zap size={16} />} color="emerald" title="useCallback on All Handlers"
             desc="handleArrayUpdate, handleTogglePublic, handleContactSubmit, and ensureAbsoluteUrl are now wrapped in useCallback. This keeps their references stable, allowing React.memo on child sections to actually work." />
@@ -3334,14 +3330,14 @@ document.documentElement.classList.toggle('pub-scrolled', window.scrollY > 20);`
             desc="personalInfo (passed to Hero) and publicResumes were new object/array literals every render, silently defeating React.memo. Both are now wrapped in useMemo with precise dependency arrays." />
         </div>
 
-        <SectionTitle>4. LCP Image Optimization</SectionTitle>
+        <SectionTitle>5. LCP Image Optimization</SectionTitle>
         <ComparisonTable items={[
           { left: "fetchpriority", right: "'high' — browser prioritizes this image above all others" },
           { left: "decoding", right: "'async' — image decode does not block the main thread" },
           { left: "loading", right: "'eager' — explicitly not lazy-loaded (it's above the fold)" },
         ]} />
 
-        <SectionTitle>5. Font & Network Optimizations (index.html)</SectionTitle>
+        <SectionTitle>6. Font &amp; Network Optimizations (index.html)</SectionTitle>
         <ComparisonTable items={[
           { left: "font-display", right: "'swap' — text visible immediately using fallback font while custom font loads" },
           { left: "dns-prefetch", right: "Added for res.cloudinary.com and fonts.gstatic.com — pre-resolves DNS before images request" },
@@ -3373,8 +3369,8 @@ document.documentElement.classList.toggle('pub-scrolled', window.scrollY > 20);`
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
           <InfoCard icon={<TrendingUp size={18} />} color="emerald" title="Honest Career Signaling"
             desc="Candidates can show Docker or AWS under 'Currently Learning' without falsely claiming 'Expert' status. Recruiters see genuine learning intent." />
-          <InfoCard icon={<Target size={18} />} color="blue" title="ATS Gap Bridging"
-            desc="ATS Scanner matches learningRoadmap keywords at 50% weight. Candidates with matching gaps-in-progress score higher than those with cold missing skills." />
+          <InfoCard icon={<Target size={18} />} color="blue" title="Honest Prompt Guardrails"
+            desc="Both atsAuditorPrompt and intentOptimizerPrompt prohibit claiming professional experience for learningRoadmap items, using 'actively learning' framing instead." />
           <InfoCard icon={<ShieldCheck size={18} />} color="purple" title="Mutual Exclusion Guardrail"
             desc="A skill cannot exist in both professional and learning lists simultaneously. Enforced at both the React UI level and the API (BFF) level." />
           <InfoCard icon={<Zap size={18} />} color="amber" title="Unlimited Skill Tags"
