@@ -110,6 +110,23 @@ const Hero = () => {
               </span>
             </motion.div>
 
+            <div>
+              <a
+                href="https://alumni.saylaniit.com/launchpad"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block max-w-full rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-500"
+              >
+                <img
+                  src="https://alumni.saylaniit.com/assets/badge-featured.svg"
+                  alt="Live on Alumni Link Launchpad by Saylani IT"
+                  width={332}
+                  height={76}
+                  className="h-auto w-[260px] sm:w-[332px] max-w-full"
+                />
+              </a>
+            </div>
+
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
